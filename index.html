@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Biblioteca Uriel | Gestión bibliotecaria</title>
+
+<style>
+*{box-sizing:border-box}
+:root{--black:#071a14;--black2:#0d2b20;--red:#0f9d70;--gold:#55d6a2;--paper:#fff;--line:#b9b9b9;--text:#111}
+html,body{margin:0;min-height:100%;font-family:"Times New Roman",serif;color:var(--text);background:#fff}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{width:min(66vw,1085px);min-width:300px;margin:10px auto 18px;border:1px solid #777;background:#fff;min-height:765px;display:flex;flex-direction:column}
+.sidebar{display:none!important}
+.main{width:100%;min-width:0;display:flex;flex:1;flex-direction:column}
+.topbar{height:92px;min-height:92px;background:var(--black);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:center;padding:10px;color:var(--gold)}
+.crumb{font-family:"Times New Roman",serif;font-size:34px;font-weight:bold;color:var(--gold);text-align:center}.crumb strong{color:var(--gold)}
+.profile,.mobile-menu{display:none!important}
+.content{background:var(--black2);color:#f4f0e8;flex:1;min-height:640px;padding:0;}
+.back-home{display:none;margin:14px 25px 0;border:1px solid var(--gold);background:var(--black);color:var(--gold);padding:8px 13px;font-family:"Times New Roman",serif;font-weight:bold;font-size:14px;width:max-content}.back-home:hover{background:var(--red);border-color:var(--red);color:#fff}
+.view{display:none}.view.active{display:block}
+#home{min-height:640px;padding:96px 20px 40px;background:var(--black2)}
+.home-title{text-align:center;font-size:34px;margin:0 0 22px;color:var(--gold);font-weight:bold}
+.home-links{width:230px;margin:0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.home-links button{border:0;background:transparent;padding:0;color:#e8dfcf;text-decoration:underline;font-size:17px;text-align:left;font-family:"Times New Roman",serif}
+.home-links button:hover{color:var(--red)}
+#dashboard{padding:25px;background:#f4f4f4;color:#111}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:18px}
+.eyebrow{font-size:11px;letter-spacing:1px;color:#16865f;font-weight:bold;margin-bottom:6px}
+h1{font-family:"Times New Roman",serif;font-size:27px;margin:0;color:#111}
+.subtitle{font-size:13px;margin:7px 0 0;color:#555}
+.btn{border:1px solid #777;padding:8px 12px;font-size:13px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#eee;color:#111}
+.btn-primary{background:var(--red);border-color:var(--red);color:white}.btn-light{background:#eee;color:#222}.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:17px}.stat{background:#fff;border:1px solid #bbb;border-top:3px solid var(--red);padding:13px}.stat-top{display:flex;justify-content:space-between;color:#555;font-size:12px}.stat-icon{color:var(--gold)}.stat-num{font-size:27px;margin-top:7px;color:#111}.stat-foot{font-size:11px;color:#777;margin-top:2px}
+.panel{background:#fff;border:1px solid #aaa}.panel-head{padding:14px 16px;border-bottom:1px solid #ccc;display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-title{font-size:18px;color:#111}.panel-sub{font-size:12px;color:#666;margin-top:3px}
+.toolbar{padding:13px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.search-wrap{position:relative;flex:1;min-width:190px}.search-wrap span{position:absolute;left:11px;top:9px;color:#777}.search-wrap input{padding-left:32px;width:100%}
+input,select,textarea{border:1px solid #aaa;background:white;color:#111;padding:8px 10px;font-size:13px;width:100%}.filter{width:auto;min-width:135px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;padding:10px 13px;background:#e8e8e8;color:#222;font-size:11px;text-transform:uppercase}td{padding:11px 13px;border-top:1px solid #ddd;font-size:13px;vertical-align:middle}tbody tr:hover{background:#eef8f3}.book-title{font-weight:bold;color:#111}.book-author,.isbn{color:#666;font-size:11px;margin-top:3px}
+.pill{display:inline-block;padding:4px 8px;font-size:11px;font-weight:bold}.available{background:#dff5e9;color:#17633e}.loaned{background:#e3f2ec;color:#17634b}.unavailable{background:#f8e4e4;color:#a21d2c}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.action-btn{border:1px solid #aaa;background:#eee;padding:6px 9px;font-size:12px;color:#111}.action-btn.edit{border-color:var(--gold);color:#087a55}.action-btn.delete{border-color:var(--red);color:var(--red)}
+.empty{padding:35px 16px;text-align:center;color:#666;font-size:13px}.footer{padding:13px 16px;border-top:1px solid #ccc;display:flex;justify-content:space-between;color:#666;font-size:11px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:18px}.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px;color:#333}.field.full{grid-column:1/-1}.form-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px}.form-panel{padding-bottom:5px}.notice{padding:10px 12px;background:#e8f7f0;border:1px solid #d8c18d;color:#6c5425;font-size:12px;margin-bottom:15px}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-backdrop.open{display:flex}.modal{background:white;width:min(520px,100%);border-top:4px solid var(--red)}.modal-head{padding:14px 18px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between}.modal-head h2{font-size:18px;margin:0}.modal-body{padding:18px;font-size:14px;color:#444;line-height:1.6}.modal-actions{padding:0 18px 18px;display:flex;justify-content:flex-end;gap:8px}.icon-btn{border:1px solid #ccc;background:white;padding:5px 9px}.toast{position:fixed;right:18px;bottom:18px;background:#111;color:white;padding:11px 15px;border-left:3px solid var(--gold);font:13px Arial;z-index:40;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:800px){.shell{width:94vw;margin:8px auto;min-height:calc(100vh - 16px)}.topbar{height:78px;min-height:78px}.crumb{font-size:27px}#home{padding-top:75px;min-height:620px}.content{min-height:620px}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head{display:block}.home-title{font-size:29px}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">▤</div>
+      <div><div class="brand-name">BIBLIOTECA</div><div class="brand-sub">URIEL · VORAX STYLE</div></div>
+    </div>
+    <div>
+      <div class="nav-label">MENÚ PRINCIPAL</div>
+      <nav class="nav">
+        <button class="active" data-view="dashboard"><span class="nav-icon">⌂</span>Resumen general</button>
+        <button data-view="catalog"><span class="nav-icon">▤</span>Catálogo bibliográfico</button>
+        <button data-view="form"><span class="nav-icon">＋</span>Nuevo ejemplar</button>
+      </nav>
+    </div>
+    <div class="side-note"><strong>ESPACIO DE LECTURA</strong>Organiza tu colección, consulta ejemplares y mantén tu inventario actualizado.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-light mobile-menu" id="menuBtn" aria-label="Abrir menú">☰</button>
+        <div class="crumb" id="homeLink" title="Volver al menú"><span id="crumb">BIBLIOTECA URIEL</span></div>
+      </div>
+      <div class="profile"><div class="avatar">U</div><span>Administrador</span></div>
+    </header>
+
+    <div class="content">
+      <button type="button" class="back-home" id="backHome">← VOLVER AL MENÚ PRINCIPAL</button>
+      <section class="view active" id="home">
+        <h1 class="home-title">MENU LIBROS</h1>
+        <nav class="home-links" aria-label="Menú de libros">
+          <button type="button" data-menu-action="catalog">CATALOGO</button>
+          <button type="button" data-menu-action="add">AGREGAR</button>
+          <button type="button" data-menu-action="edit">EDITAR</button>
+          <button type="button" data-menu-action="delete">ELIMINAR</button>
+          <button type="button" data-menu-action="search">BUSCAR</button>
+        </nav>
+      </section>
+
+      <section class="view" id="dashboard">
+        <div class="page-head">
+          <div><div class="eyebrow">SISTEMA DE GESTIÓN BIBLIOTECARIA</div><h1>Resumen general</h1><p class="subtitle">Bienvenido a tu espacio de administración bibliográfica.</p></div>
+          <button class="btn btn-primary" data-go="form">＋ Registrar un libro</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-top">Libros registrados <span class="stat-icon">▤</span></div><div class="stat-num" id="statTotal">0</div><div class="stat-foot">Ejemplares en el catálogo</div></div>
+          <div class="stat"><div class="stat-top">Disponibles <span class="stat-icon">✓</span></div><div class="stat-num" id="statAvailable">0</div><div class="stat-foot">Listos para consulta</div></div>
+          <div class="stat"><div class="stat-top">En préstamo <span class="stat-icon">↗</span></div><div class="stat-num" id="statLoaned">0</div><div class="stat-foot">Actualmente prestados</div></div>
+          <div class="stat"><div class="stat-top">Categorías <span class="stat-icon">▦</span></div><div class="stat-num" id="statCategories">0</div><div class="stat-foot">Áreas de conocimiento</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Actividad del catálogo</div><div class="panel-sub">Los registros más recientes de tu biblioteca</div></div><button class="btn btn-light" data-go="catalog">Ver catálogo completo →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Libro</th><th>Autor</th><th>Categoría</th><th>Disponibilidad</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+          <div class="empty" id="recentEmpty"><div class="big">▤</div>Aún no hay libros registrados. Agrega el primero para comenzar.</div>
+        </div>
+      </section>
+
+      <section class="view" id="catalog">
+        <div class="page-head">
+          <div><div class="eyebrow">COLECCIÓN BIBLIOGRÁFICA</div><h1>Catálogo de libros</h1><p class="subtitle">Consulta y administra todos los ejemplares registrados.</p></div>
+          <button class="btn btn-primary" data-go="form">＋ Nuevo ejemplar</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Inventario completo</div><div class="panel-sub" id="catalogCount">0 registros encontrados</div></div></div>
+          <div class="toolbar">
+            <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar por título, autor, ISBN..."></div><button class="btn btn-primary search-button" id="searchBtn" type="button">Buscar</button>
+            <select class="filter" id="categoryFilter"><option value="">Todas las categorías</option></select>
+            <select class="filter" id="statusFilter"><option value="">Todos los estados</option><option>Disponible</option><option>En préstamo</option><option>No disponible</option></select>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Libro / ISBN</th><th>Autor</th><th>Categoría</th><th>Año</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="catalogRows"></tbody></table></div>
+          <div class="empty" id="catalogEmpty" style="display:none"><div class="big">⌕</div>No se encontraron libros con esos criterios.</div>
+          <div class="footer"><span id="resultLabel">Mostrando 0 registros</span><span>Biblioteca Uriel</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="form">
+        <div class="page-head"><div><div class="eyebrow">GESTIÓN DE COLECCIÓN</div><h1 id="formTitle">Registrar nuevo ejemplar</h1><p class="subtitle">Completa la ficha bibliográfica para incorporarla al catálogo.</p></div></div>
+        <div class="notice">Los campos marcados con * son obligatorios. La información se guarda en el catálogo de la biblioteca.</div>
+        <div class="panel form-panel">
+          <div class="panel-head"><div><div class="panel-title">Ficha bibliográfica</div><div class="panel-sub">Información general del libro</div></div></div>
+          <form id="bookForm">
+            <input type="hidden" id="bookId">
+            <div class="form-grid">
+              <div class="field full"><label for="title">Título del libro *</label><input id="title" required maxlength="120" placeholder="Ej. Cien años de soledad"></div>
+              <div class="field"><label for="author">Autor *</label><input id="author" required maxlength="100" placeholder="Nombre del autor"></div>
+              <div class="field"><label for="isbn">ISBN</label><input id="isbn" maxlength="30" placeholder="Código ISBN (opcional)"></div>
+              <div class="field"><label for="category">Categoría *</label><input id="category" required maxlength="60" list="categorySuggestions" placeholder="Ej. Literatura"><datalist id="categorySuggestions"><option>Literatura</option><option>Ciencia</option><option>Historia</option><option>Tecnología</option><option>Educación</option><option>Filosofía</option><option>Arte</option></datalist></div>
+              <div class="field"><label for="year">Año de publicación</label><input id="year" type="number" min="0" max="2100" placeholder="Ej. 1967"></div>
+              <div class="field"><label for="publisher">Editorial</label><input id="publisher" maxlength="80" placeholder="Nombre de la editorial"></div>
+              <div class="field"><label for="status">Disponibilidad *</label><select id="status" required><option>Disponible</option><option>En préstamo</option><option>No disponible</option></select></div>
+              <div class="field full"><label for="description">Descripción / observaciones</label><textarea id="description" rows="3" maxlength="500" placeholder="Notas adicionales sobre el ejemplar..."></textarea></div>
+            </div>
+            <div class="form-actions"><button type="button" class="btn btn-light" data-go="catalog">Cancelar</button><button type="submit" class="btn btn-primary" id="saveBtn">Guardar ejemplar</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal"><div class="modal-head"><h2 id="modalTitle">Retirar registro</h2><button class="icon-btn" id="closeModal" aria-label="Cerrar">×</button></div><div class="modal-body" id="modalText">¿Deseas retirar este registro del catálogo? Esta acción no se puede deshacer.</div><div class="modal-actions"><button class="btn btn-light" id="cancelDelete">Conservar registro</button><button class="btn btn-danger" id="confirmDelete">Retirar registro</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  'use strict';
+
+  // Configuración pública de Supabase. La publishable key está diseñada
+  // para usarse en el navegador; la seguridad se aplica mediante RLS.
+  const SUPABASE_URL = 'https://hwiseacnjhasfgosnleu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_tyk5RYr3otHZi0zcy0siCw_L1AiDkwm';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = id => document.getElementById(id);
+  let books = [];
+  let pendingDelete = null;
+  let channel = null;
+
+  function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  function statusClass(status) {
+    return status === 'Disponible' ? 'available' :
+      status === 'En préstamo' ? 'loaned' : 'unavailable';
+  }
+
+  function statusPill(status) {
+    return `<span class="pill ${statusClass(status)}">${safe(status)}</span>`;
+  }
+
+  function toast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function setBusy(busy) {
+    $('saveBtn').disabled = busy;
+    $('saveBtn').textContent = busy ? 'Guardando…' :
+      ($('bookId').value ? 'Guardar cambios' : 'Guardar ejemplar');
+  }
+
+  async function fetchBooks(showError = true) {
+    const { data, error } = await supabaseClient
+      .from('books')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Supabase SELECT:', error);
+      if (showError) toast('No se pudo cargar el catálogo: ' + error.message);
+      return;
+    }
+    books = data || [];
+    renderDashboard();
+    renderCatalog();
+  }
+
+  function renderDashboard() {
+    $('statTotal').textContent = books.length;
+    $('statAvailable').textContent = books.filter(b => b.status === 'Disponible').length;
+    $('statLoaned').textContent = books.filter(b => b.status === 'En préstamo').length;
+    $('statCategories').textContent = new Set(
+      books.map(b => (b.category || '').trim().toLocaleLowerCase('es')).filter(Boolean)
+    ).size;
+
+    const recent = [...books].slice(0, 5);
+    $('recentRows').innerHTML = recent.map(b => `
+      <tr>
+        <td><div class="book-title">${safe(b.title)}</div><div class="book-author">${safe(b.isbn || 'Sin ISBN')}</div></td>
+        <td>${safe(b.author)}</td>
+        <td>${safe(b.category)}</td>
+        <td>${statusPill(b.status)}</td>
+      </tr>`).join('');
+    $('recentEmpty').style.display = recent.length ? 'none' : 'block';
+  }
+
+  function renderCatalog() {
+    const q = $('searchInput').value.trim().toLocaleLowerCase('es');
+    const cat = $('categoryFilter').value;
+    const status = $('statusFilter').value;
+
+    const filtered = books.filter(b => {
+      const hay = [b.title,b.author,b.isbn,b.category,b.publisher,b.year,b.description]
+        .join(' ').toLocaleLowerCase('es');
+      return (!q || hay.includes(q)) && (!cat || b.category === cat) &&
+        (!status || b.status === status);
+    }).sort((a,b) => (a.title || '').localeCompare(b.title || '', 'es'));
+
+    $('catalogRows').innerHTML = filtered.map(b => `
+      <tr>
+        <td><div class="book-title">${safe(b.title)}</div><div class="isbn">${safe(b.isbn || 'ISBN no registrado')}</div></td>
+        <td>${safe(b.author)}</td>
+        <td>${safe(b.category)}</td>
+        <td>${safe(b.year || '—')}</td>
+        <td>${statusPill(b.status)}</td>
+        <td><div class="actions">
+          <button class="action-btn edit" data-action="edit" data-id="${safe(b.id)}" title="Editar libro">Editar</button>
+          <button class="action-btn delete" data-action="delete" data-id="${safe(b.id)}" title="Eliminar libro">Eliminar</button>
+        </div></td>
+      </tr>`).join('');
+
+    $('catalogEmpty').style.display = filtered.length ? 'none' : 'block';
+    $('catalogCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
+    $('resultLabel').textContent = `Mostrando ${filtered.length} de ${books.length} registros`;
+
+    const categories = [...new Set(books.map(b => b.category).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b, 'es'));
+    const current = cat;
+    $('categoryFilter').innerHTML = '<option value="">Todas las categorías</option>' +
+      categories.map(c => `<option value="${safe(c)}">${safe(c)}</option>`).join('');
+    $('categoryFilter').value = categories.includes(current) ? current : '';
+  }
+
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === name));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    const labels = {home:'Menú libros',dashboard:'Resumen general',catalog:'Catálogo bibliográfico',form:'Nuevo ejemplar'};
+    $('crumb').textContent = labels[name] || 'Biblioteca';
+    $('sidebar').classList.remove('open');
+    $('backHome').style.display = name === 'home' ? 'none' : 'block';
+    if (name === 'catalog') renderCatalog();
+    if (name === 'dashboard') renderDashboard();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function resetForm() {
+    $('bookForm').reset();
+    $('bookId').value = '';
+    $('formTitle').textContent = 'Registrar nuevo ejemplar';
+    $('saveBtn').textContent = 'Guardar ejemplar';
+  }
+
+  function editBook(id) {
+    const b = books.find(x => String(x.id) === String(id));
+    if (!b) return;
+    $('bookId').value = b.id;
+    $('title').value = b.title || '';
+    $('author').value = b.author || '';
+    $('isbn').value = b.isbn || '';
+    $('category').value = b.category || '';
+    $('year').value = b.year || '';
+    $('publisher').value = b.publisher || '';
+    $('status').value = b.status || 'Disponible';
+    $('description').value = b.description || '';
+    $('formTitle').textContent = 'Actualizar ficha bibliográfica';
+    $('saveBtn').textContent = 'Guardar cambios';
+    showView('form');
+  }
+
+  function openDelete(id) {
+    const b = books.find(x => String(x.id) === String(id));
+    if (!b) return;
+    pendingDelete = id;
+    $('modalText').textContent = `¿Deseas retirar “${b.title}” del catálogo? Esta acción no se puede deshacer.`;
+    $('confirmModal').classList.add('open');
+  }
+
+  function closeDelete() {
+    pendingDelete = null;
+    $('confirmModal').classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-view]').forEach(btn =>
+    btn.addEventListener('click', () => showView(btn.dataset.view))
+  );
+
+  document.querySelectorAll('[data-menu-action]').forEach(btn => btn.addEventListener('click', () => {
+    const action = btn.dataset.menuAction;
+    if (action === 'add') { resetForm(); showView('form'); return; }
+    showView('catalog');
+    if (action === 'search') {
+      $('searchInput').focus();
+      toast('Escribe el título, autor o ISBN que deseas buscar.');
+    } else if (action === 'edit') {
+      toast('Selecciona EDITAR junto al libro que deseas modificar.');
+    } else if (action === 'delete') {
+      toast('Selecciona ELIMINAR junto al libro que deseas retirar.');
+    }
+  }));
+
+  document.querySelectorAll('[data-go]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      if (btn.dataset.go === 'form') resetForm();
+      showView(btn.dataset.go);
+    })
+  );
+
+  $('homeLink').addEventListener('click', () => showView('home'));
+  $('backHome').addEventListener('click', () => { resetForm(); showView('home'); });
+  $('menuBtn').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+  $('searchInput').addEventListener('input', renderCatalog);
+  $('searchBtn').addEventListener('click', renderCatalog);
+  $('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') renderCatalog(); });
+  $('categoryFilter').addEventListener('change', renderCatalog);
+  $('statusFilter').addEventListener('change', renderCatalog);
+
+  $('catalogRows').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    if (btn.dataset.action === 'edit') editBook(btn.dataset.id);
+    if (btn.dataset.action === 'delete') openDelete(btn.dataset.id);
+  });
+
+  $('bookForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('bookId').value;
+    const title = $('title').value.trim();
+    const author = $('author').value.trim();
+    const category = $('category').value.trim();
+    const yearText = $('year').value.trim();
+
+    if (!title || !author || !category) {
+      toast('Completa los campos obligatorios.');
+      return;
+    }
+    if (yearText && (!Number.isInteger(Number(yearText)) || Number(yearText) < 0 || Number(yearText) > 2100)) {
+      toast('Ingresa un año válido.');
+      return;
+    }
+
+    const record = {
+      title,
+      author,
+      isbn: $('isbn').value.trim() || null,
+      category,
+      year: yearText ? Number(yearText) : null,
+      publisher: $('publisher').value.trim() || null,
+      status: $('status').value,
+      description: $('description').value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+
+    setBusy(true);
+    let result;
+    if (id) {
+      result = await supabaseClient.from('books').update(record).eq('id', id);
+    } else {
+      result = await supabaseClient.from('books').insert(record);
+    }
+    setBusy(false);
+
+    if (result.error) {
+      console.error('Supabase SAVE:', result.error);
+      toast('No se pudo guardar: ' + result.error.message);
+      return;
+    }
+
+    resetForm();
+    await fetchBooks(false);
+    showView('catalog');
+    toast(id ? 'Ficha actualizada correctamente.' : 'Ejemplar registrado correctamente.');
+  });
+
+  $('closeModal').addEventListener('click', closeDelete);
+  $('cancelDelete').addEventListener('click', closeDelete);
+  $('confirmModal').addEventListener('click', e => {
+    if (e.target === $('confirmModal')) closeDelete();
+  });
+
+  $('confirmDelete').addEventListener('click', async () => {
+    if (!pendingDelete) return;
+    const id = pendingDelete;
+    $('confirmDelete').disabled = true;
+    const { error } = await supabaseClient.from('books').delete().eq('id', id);
+    $('confirmDelete').disabled = false;
+
+    if (error) {
+      console.error('Supabase DELETE:', error);
+      toast('No se pudo retirar el registro: ' + error.message);
+      return;
+    }
+    closeDelete();
+    await fetchBooks(false);
+    toast('Registro retirado del catálogo.');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeDelete();
+  });
+
+  // Sincroniza cambios de otros visitantes en tiempo real.
+  channel = supabaseClient.channel('biblioteca-books-live')
+    .on('postgres_changes', {event:'*', schema:'public', table:'books'}, () => fetchBooks(false))
+    .subscribe();
+
+  fetchBooks();
+})();
+</script>
+</body>
+</html>
